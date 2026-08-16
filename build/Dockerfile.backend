@@ -1,0 +1,35 @@
+FROM golang:1.26.5-alpine as build
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY cmd ./cmd
+COPY internal ./internal
+COPY routes ./routes
+COPY utils ./utils
+
+RUN CGO_ENABLED=0 go build \
+      -trimpath \
+      -ldflags="-s -w" \
+      -o /out/secure-publishing \
+      ./cmd/web
+
+
+FROM alpine:3.22
+
+RUN addgroup -S -g 1001 appgroup && adduser -S -D -H -u 1001 -G appgroup appuser
+
+WORKDIR /app
+
+COPY --from=build --chown=1001:1001 /out/secure-publishing ./secure-publishing
+COPY --chown=1001:1001 articles ./articles
+COPY --chown=1001:1001 pages ./pages
+
+USER 1001:1001
+
+EXPOSE 8080
+
+ENTRYPOINT ["./secure-publishing"]
+

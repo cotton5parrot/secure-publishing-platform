@@ -1,0 +1,108 @@
+nameOverride: ""
+fullnameOverride: ""
+imagePullSecrets: []
+frontend:
+  replicaCount: 2
+  revisionHistoryLimit: 3
+  image:
+    repository: ghcr.io/example/secure-publishing-frontend
+    # Defaults to Chart.appVersion when empty.
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  podAnnotations: {}
+  podLabels: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+  containerPort: 8080
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: http
+  livenessProbe:
+    enabled: true
+    httpGet:
+      path: /healthz
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 30
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readinessProbe:
+    enabled: true
+    httpGet:
+      path: /healthz
+      port: http
+    initialDelaySeconds: 2
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+  tmpVolume:
+    enabled: true
+    sizeLimit: 16Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+backend:
+  replicaCount: 2
+  revisionHistoryLimit: 3
+  image:
+    repository: ghcr.io/example/secure-publishing-backend
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+  containerPort: 8080
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: http
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "150Mi"
+    limits:
+      cpu: "250m"
+      memory: "150Mi"
+httpRoute:
+  enabled: true
+  gateway:
+    name: public
+    namespace: traefik
+    sectionName: ""
+  hostnames:
+    - demo.secure-publishing.example
