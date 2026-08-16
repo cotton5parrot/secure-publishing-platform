@@ -68,7 +68,7 @@ backend:
   revisionHistoryLimit: 3
   image:
     repository: ghcr.io/example/secure-publishing-backend
-    tag: "0.1.0"
+    tag: "8426905890400fb63864cd5a3a650d3890ae59a4"
     pullPolicy: IfNotPresent
   podSecurityContext:
     runAsNonRoot: true
